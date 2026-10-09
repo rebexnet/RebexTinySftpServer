@@ -371,7 +371,8 @@ namespace Rebex.TinySftpServer
 		private const string UtmSource = "utm_source=tiny-sftp";
 		private const string UtmCampaign = "utm_campaign=main-screen";
 		private const string UtmContentHome = "utm_content=tiny-sftp-homepage";
-		private const string UtmContentPromo = "utm_content=buru-sftp-homepage";
+		private const string UtmContentBuru = "utm_content=buru-sftp-homepage";
+		private const string UtmContentDrive = "utm_content=drive-homepage";
 		private static readonly string UtmTerm = string.Format("utm_term={0}", VersionNumber);
 
 		/// <summary>
@@ -380,9 +381,14 @@ namespace Rebex.TinySftpServer
 		public static readonly string HomepageUrl = "https://www.rebex.net/tiny-sftp-server/?" + UtmMedium + "&" + UtmSource + "&" + UtmTerm + "&" + UtmCampaign + "&" + UtmContentHome;
 
 		/// <summary>
-		/// Buru Server URL.
+		/// Rebex Buru SFTP Server URL.
 		/// </summary>
-		public static readonly string BuruServerUrl = "https://www.rebex.net/buru-sftp-server/?" + UtmMedium + "&" + UtmSource + "&" + UtmTerm + "&" + UtmCampaign + "&" + UtmContentPromo;
+		public static readonly string BuruServerUrl = "https://www.rebex.net/buru-sftp-server/?" + UtmMedium + "&" + UtmSource + "&" + UtmTerm + "&" + UtmCampaign + "&" + UtmContentBuru;
+
+		/// <summary>
+		/// Rebex Drive URL.
+		/// </summary>
+		public static readonly string DriveUrl = "https://www.rebex.net/drive/?" + UtmMedium + "&" + UtmSource + "&" + UtmTerm + "&" + UtmCampaign + "&" + UtmContentDrive;
 
 		/// <summary>
 		/// Gets the normalized full path of the requested path.

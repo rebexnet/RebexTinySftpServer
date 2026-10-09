@@ -71,7 +71,7 @@ namespace Rebex.TinySftpServer
 
 			sb.Append(@"{\rtf\ansi");
 			sb.Append(@"\b " + Config.ProductVersion + @" \b0 \line ");
-			sb.Append(@"Free minimalist SFTP server with no setup and modern cipher support. \line ");
+			sb.Append(@"Free minimalist SFTP server with modern cipher support and no setup. \line ");
 			sb.Append(@"\line ");
 			sb.Append(@"Server IP: \tab ");
 
@@ -514,9 +514,14 @@ namespace Rebex.TinySftpServer
 			return value.Replace(@"\", @"\\");
 		}
 
-		private void label4_Click(object sender, EventArgs e)
+		private void LinkToBuruServer_Click(object sender, EventArgs e)
 		{
 			Process.Start(Config.BuruServerUrl);
+		}
+
+		private void LinkToDrive_Click(object sender, EventArgs e)
+		{
+			Process.Start(Config.DriveUrl);
 		}
 
 		private void menuClearLog_Click(object sender, EventArgs e)
