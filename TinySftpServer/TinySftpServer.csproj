@@ -17,6 +17,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\RebexLogo.png" />
     <EmbeddedResource Include="Resources\TinySftpServer.ico" />
+    <EmbeddedResource Remove="MainForm.resx" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Rebex.FileServer" Version="8.0.9820" />
