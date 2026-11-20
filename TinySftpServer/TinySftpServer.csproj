@@ -19,9 +19,9 @@
     <EmbeddedResource Include="Resources\TinySftpServer.ico" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Rebex.FileServer" Version="8.0.9797" />
-    <PackageReference Include="Rebex.Networking" Version="8.0.9797" />
-    <PackageReference Include="Rebex.Common" Version="8.0.9797" />
+    <PackageReference Include="Rebex.FileServer" Version="8.0.9820" />
+    <PackageReference Include="Rebex.Networking" Version="8.0.9820" />
+    <PackageReference Include="Rebex.Common" Version="8.0.9820" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Configuration" />
