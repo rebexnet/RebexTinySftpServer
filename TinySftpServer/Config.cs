@@ -337,7 +337,11 @@ namespace Rebex.TinySftpServer
 		{
 			get
 			{
+#if NET5_0_OR_GREATER
+				return ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
+#else
 				return AppDomain.CurrentDomain.SetupInformation.ConfigurationFile;
+#endif
 			}
 		}
 

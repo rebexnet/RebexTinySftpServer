@@ -44,10 +44,13 @@ namespace Rebex.TinySftpServer
 			_rtf = new StringBuilder();
 		}
 
+		private const int DefaultMaxCharsCount = 20 * 1000;
+
 		/// <summary>
 		/// Maximum count of characters in the <see cref="RichTextBoxExtra"/>.
 		/// </summary>
 		[Description("Maximuml count of characters in the RichTextBoxExtra.")]
+		[DefaultValue(DefaultMaxCharsCount)]
 		public int MaxCharsCount { get; set; }
 
 		/// <summary>

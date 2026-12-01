@@ -13,6 +13,9 @@
     <Description>Simple stand-alone SFTP server for testing purposes</Description>
     <Copyright>Copyright (c) 2015-2026 REBEX ČR s.r.o.</Copyright>
     <PackageProjectUrl>https://www.rebex.net/tiny-sftp-server/</PackageProjectUrl>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\RebexLogo.png" />
@@ -24,7 +27,7 @@
     <PackageReference Include="Rebex.Networking" Version="8.0.9820" />
     <PackageReference Include="Rebex.Common" Version="8.0.9820" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net5.0'))">
     <Reference Include="System.Configuration" />
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
