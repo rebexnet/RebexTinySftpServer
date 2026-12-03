@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -188,12 +189,12 @@ namespace Rebex.TinySftpServer
 			return list;
 		}
 
-		private void TryAddPrivateKey(string keyPath, string keyPassword, bool useRsa)
+		private void TryAddPrivateKey(string keyPath, string keyPassword, SshHostKeyAlgorithm keyAlgorithm)
 		{
 			// Temporary hotfix for WinXP which is (sometimes?) unable to generate DSA keys
 			try
 			{
-				SshPrivateKey key = LoadOrCreatePrivateKey(keyPath, keyPassword, useRsa);
+				SshPrivateKey key = LoadOrCreatePrivateKey(keyPath, keyPassword, keyAlgorithm);
 				Server.Keys.Add(key);
 			}
 			catch (CryptographicException ex)
@@ -209,8 +210,8 @@ namespace Rebex.TinySftpServer
 				// 1. Server keys
 
 				// add private keys for server authentication
-				TryAddPrivateKey(Config.RsaPrivateKeyFile, Config.RsaPrivateKeyPassword, useRsa: true);
-				TryAddPrivateKey(Config.DssPrivateKeyFile, Config.DssPrivateKeyPassword, useRsa: false);
+				TryAddPrivateKey(Config.RsaPrivateKeyFile, Config.RsaPrivateKeyPassword, SshHostKeyAlgorithm.RSA);
+				TryAddPrivateKey(Config.DssPrivateKeyFile, Config.DssPrivateKeyPassword, SshHostKeyAlgorithm.DSS);
 
 				// 2. Users
 
@@ -329,6 +330,7 @@ namespace Rebex.TinySftpServer
 			Server.Settings.AllowedAuthenticationMethods = AuthenticationMethods.Password;
 			Server.Settings.KeepAlivePeriod = 180; // 3 minutes
 			Server.Settings.SshParameters.SetEncryptionAlgorithms(Config.Ciphers);
+
 			if (!string.IsNullOrEmpty(Config.UserPublicKeyDir))
 			{
 				// iterate through all public keys and load them
@@ -418,31 +420,38 @@ namespace Rebex.TinySftpServer
 			}
 		}
 
-		private SshPrivateKey LoadOrCreatePrivateKey(string filename, string password, bool useRsa)
+		private SshPrivateKey LoadOrCreatePrivateKey(string filename, string password, SshHostKeyAlgorithm keyAlgorithm)
 		{
+			SshPrivateKey key;
 			if (!File.Exists(filename))
 			{
 				Log.Write(LogColor.Important, "Private key file '{0}' not found.", filename);
 				Log.Write("Generating a new private key...");
-				SshPrivateKey key;
-				if (useRsa)
+				if (keyAlgorithm == SshHostKeyAlgorithm.RSA)
 				{
 					// generate a 2048-bit RSA key
 					key = SshPrivateKey.Generate(SshHostKeyAlgorithm.RSA, 2048);
 				}
 				else
 				{
-					// generate a 1024-bit DSS key
-					key = SshPrivateKey.Generate(SshHostKeyAlgorithm.DSS, 1024);
+					// generate a key (default key size)
+					key = SshPrivateKey.Generate(keyAlgorithm);
 				}
 
-				Log.Write("Saving the {1} key to '{0}'...", Path.GetFullPath(filename), useRsa ? "RSA" : "DSS");
-				key.Save(filename, password, SshPrivateKeyFormat.Putty);
-
-				return key;
+				Log.Write("Saving the '{0}' key to '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
+				key.Save(filename, password, SshPrivateKeyFormat.Pkcs8);
+			}
+			else
+			{
+				key = new SshPrivateKey(filename, password);
+				if (key.KeyAlgorithm != keyAlgorithm)
+				{
+					throw new CryptographicException(string.Format(CultureInfo.InvariantCulture, "Unexpected key type '{0}' in '{1}'.", key.KeyAlgorithmId, filename));
+				}
+				Log.Write("Loaded '{0}' key from '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
 			}
 
-			return new SshPrivateKey(filename, password);
+			return key;
 		}
 
 		private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
