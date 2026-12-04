@@ -211,6 +211,7 @@ namespace Rebex.TinySftpServer
 
 				// add private keys for server authentication
 				TryAddPrivateKey(Config.RsaPrivateKeyFile, Config.RsaPrivateKeyPassword, SshHostKeyAlgorithm.RSA);
+				TryAddPrivateKey(Config.PqcPrivateKeyFile, Config.PqcPrivateKeyPassword, SshHostKeyAlgorithm.MLDsa44 | SshHostKeyAlgorithm.ED25519);
 				TryAddPrivateKey(Config.DssPrivateKeyFile, Config.DssPrivateKeyPassword, SshHostKeyAlgorithm.DSS);
 
 				// 2. Users
@@ -330,6 +331,12 @@ namespace Rebex.TinySftpServer
 			Server.Settings.AllowedAuthenticationMethods = AuthenticationMethods.Password;
 			Server.Settings.KeepAlivePeriod = 180; // 3 minutes
 			Server.Settings.SshParameters.SetEncryptionAlgorithms(Config.Ciphers);
+
+			// enable support for composite key consisting of ML-DSA-44 and Ed25519
+			var hostKeyAlgs = SshParameters.GetSupportedHostKeyAlgorithms().ToList();
+			hostKeyAlgs.Add("ssh-mldsa44-ed25519");
+			Server.Settings.SshParameters.SetHostKeyAlgorithms(hostKeyAlgs.ToArray());
+			Server.Settings.SshParameters.HostKeyAlgorithms |= SshHostKeyAlgorithm.MLDsa44;
 
 			if (!string.IsNullOrEmpty(Config.UserPublicKeyDir))
 			{

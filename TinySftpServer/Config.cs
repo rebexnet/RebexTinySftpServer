@@ -85,6 +85,22 @@ namespace Rebex.TinySftpServer
 		}
 
 		/// <summary>
+		/// Password for PQC private key.
+		/// </summary>
+		public string PqcPrivateKeyPassword { get { return GetValue("pqcPrivateKeyPassword", ""); } }
+
+		/// <summary>
+		/// Path to PQC private key file.
+		/// </summary>
+		public string PqcPrivateKeyFile
+		{
+			get
+			{
+				return NormalizeWritableFilePath(GetValue("pqcPrivateKeyFile", "server-private-key-pqc.ppk"));
+			}
+		}
+
+		/// <summary>
 		/// Password for DSS private key. 
 		/// </summary>
 		public string DssPrivateKeyPassword { get { return GetValue("dssPrivateKeyPassword", ""); } }
