@@ -189,17 +189,25 @@ namespace Rebex.TinySftpServer
 			return list;
 		}
 
-		private void TryAddPrivateKey(string keyPath, string keyPassword, SshHostKeyAlgorithm keyAlgorithm)
+		private bool TryAddPrivateKey(string keyPath, string keyPassword, SshHostKeyAlgorithm keyAlgorithm)
 		{
+			if (keyPath == null)
+			{
+				// Key not used
+				return false;
+			}
+
 			// Temporary hotfix for WinXP which is (sometimes?) unable to generate DSA keys
 			try
 			{
 				SshPrivateKey key = LoadOrCreatePrivateKey(keyPath, keyPassword, keyAlgorithm);
 				Server.Keys.Add(key);
+				return true;
 			}
 			catch (CryptographicException ex)
 			{
 				Log.Write(ex);
+				return false;
 			}
 		}
 
@@ -210,9 +218,15 @@ namespace Rebex.TinySftpServer
 				// 1. Server keys
 
 				// add private keys for server authentication
-				TryAddPrivateKey(Config.RsaPrivateKeyFile, Config.RsaPrivateKeyPassword, SshHostKeyAlgorithm.RSA);
-				TryAddPrivateKey(Config.PqcPrivateKeyFile, Config.PqcPrivateKeyPassword, SshHostKeyAlgorithm.MLDsa44 | SshHostKeyAlgorithm.ED25519);
-				TryAddPrivateKey(Config.DssPrivateKeyFile, Config.DssPrivateKeyPassword, SshHostKeyAlgorithm.DSS);
+				bool hasKey = false;
+				hasKey |= TryAddPrivateKey(Config.RsaPrivateKeyFile, Config.RsaPrivateKeyPassword, SshHostKeyAlgorithm.RSA);
+				hasKey |= TryAddPrivateKey(Config.PqcPrivateKeyFile, Config.PqcPrivateKeyPassword, SshHostKeyAlgorithm.MLDsa44 | SshHostKeyAlgorithm.ED25519);
+				hasKey |= TryAddPrivateKey(Config.DssPrivateKeyFile, Config.DssPrivateKeyPassword, SshHostKeyAlgorithm.DSS);
+				if (!hasKey)
+				{
+					Log.Write(LogColor.Error, "No server key available. Check the configuration file.");
+					return;
+				}
 
 				// 2. Users
 
@@ -445,7 +459,7 @@ namespace Rebex.TinySftpServer
 					key = SshPrivateKey.Generate(keyAlgorithm);
 				}
 
-				Log.Write("Saving the '{0}' key to '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
+				Log.Write(LogColor.Success, "Saving the '{0}' key to '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
 				key.Save(filename, password, SshPrivateKeyFormat.Pkcs8);
 			}
 			else
@@ -455,7 +469,7 @@ namespace Rebex.TinySftpServer
 				{
 					throw new CryptographicException(string.Format(CultureInfo.InvariantCulture, "Unexpected key type '{0}' in '{1}'.", key.KeyAlgorithmId, filename));
 				}
-				Log.Write("Loaded '{0}' key from '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
+				Log.Write(LogColor.Success, "Loaded '{0}' key from '{1}'...", key.KeyAlgorithmId, Path.GetFullPath(filename));
 			}
 
 			return key;

@@ -80,7 +80,7 @@ namespace Rebex.TinySftpServer
 		{
 			get
 			{
-				return NormalizeWritableFilePath(GetValue("rsaPrivateKeyFile", "server-private-key-rsa.ppk"));
+				return NormalizeWritableFilePath(GetValue("rsaPrivateKeyFile", ""));
 			}
 		}
 
@@ -96,7 +96,7 @@ namespace Rebex.TinySftpServer
 		{
 			get
 			{
-				return NormalizeWritableFilePath(GetValue("pqcPrivateKeyFile", "server-private-key-pqc.ppk"));
+				return NormalizeWritableFilePath(GetValue("pqcPrivateKeyFile", ""));
 			}
 		}
 
@@ -112,7 +112,7 @@ namespace Rebex.TinySftpServer
 		{
 			get
 			{
-				return NormalizeWritableFilePath(GetValue("dssPrivateKeyFile", "server-private-key-dss.ppk"));
+				return NormalizeWritableFilePath(GetValue("dssPrivateKeyFile", ""));
 			}
 		}
 
@@ -411,11 +411,19 @@ namespace Rebex.TinySftpServer
 		public static readonly string DriveUrl = "https://www.rebex.net/drive/?" + UtmMedium + "&" + UtmSource + "&" + UtmTerm + "&" + UtmCampaign + "&" + UtmContentDrive;
 
 		/// <summary>
-		/// Gets the normalized full path of the requested path.
+		/// Gets the normalized full path of the requested path, or null if empty.
 		/// If the path is relative, ensures that a file can be created there.
 		/// </summary>
 		private string NormalizeWritableFilePath(string path)
 		{
+			// Return null if path not specified.
+			if (path == null)
+				return null;
+
+			path = path.Trim();
+			if (path.Length == 0)
+				return null;
+
 			// Just normalize the path if rooted.
 			if (Path.IsPathRooted(path))
 				return Path.GetFullPath(path);
