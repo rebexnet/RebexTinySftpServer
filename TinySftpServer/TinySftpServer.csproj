@@ -26,6 +26,8 @@
     <PackageReference Include="Rebex.FileServer" Version="8.0.9820" />
     <PackageReference Include="Rebex.Networking" Version="8.0.9820" />
     <PackageReference Include="Rebex.Common" Version="8.0.9820" />
+    <PackageReference Include="Rebex.Elliptic.Curve25519" Version="1.2.2" />
+    <PackageReference Include="Rebex.PQC.Castle" Version="1.0.34" />
   </ItemGroup>
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net5.0'))">
     <Reference Include="System.Configuration" />

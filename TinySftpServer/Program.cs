@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
+using Rebex.Security.Cryptography;
 
 namespace Rebex.TinySftpServer
 {
@@ -22,6 +23,19 @@ namespace Rebex.TinySftpServer
 				string message = (ex != null) ? ex.Message : string.Concat(e.ExceptionObject);
 				MessageBox.Show("Error: " + message, "Rebex Tiny SFTP Server", MessageBoxButtons.OKCancel, MessageBoxIcon.Error);
 			};
+
+			// register plugin for ML-DSA and ML-KEM if not supported by the OS
+			if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.MLDsa, "mldsa44", 0))
+			{
+				AsymmetricKeyAlgorithm.Register(MLKem.Create);
+				AsymmetricKeyAlgorithm.Register(MLDsa.Create);
+			}
+
+			// register plugin for X25519 if not supported by the OS
+			if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.ECDH, "x25519", 0))
+			{
+				AsymmetricKeyAlgorithm.Register(Curve25519.Create);
+			}
 
 			// enable styles and run the application
 			Application.EnableVisualStyles();
