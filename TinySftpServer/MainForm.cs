@@ -450,8 +450,8 @@ namespace Rebex.TinySftpServer
 				Log.Write("Generating a new private key...");
 				if (keyAlgorithm == SshHostKeyAlgorithm.RSA)
 				{
-					// generate a 2048-bit RSA key
-					key = SshPrivateKey.Generate(SshHostKeyAlgorithm.RSA, 2048);
+					// generate a 4096-bit RSA key
+					key = SshPrivateKey.Generate(SshHostKeyAlgorithm.RSA, 4096);
 				}
 				else
 				{
