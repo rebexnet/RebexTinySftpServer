@@ -24,17 +24,21 @@ namespace Rebex.TinySftpServer
 				MessageBox.Show("Error: " + message, "Rebex Tiny SFTP Server", MessageBoxButtons.OKCancel, MessageBoxIcon.Error);
 			};
 
-			// register plugin for ML-DSA and ML-KEM if not supported by the OS
-			if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.MLDsa, "mldsa44", 0))
+			// unless running on FIPS-only OS, register plugins if needed
+			if (!CryptoHelper.UseFipsAlgorithmsOnly)
 			{
-				AsymmetricKeyAlgorithm.Register(MLKem.Create);
-				AsymmetricKeyAlgorithm.Register(MLDsa.Create);
-			}
+				// register plugin for ML-DSA and ML-KEM if not supported by the OS
+				if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.MLDsa, "mldsa44", 0))
+				{
+					AsymmetricKeyAlgorithm.Register(MLKem.Create);
+					AsymmetricKeyAlgorithm.Register(MLDsa.Create);
+				}
 
-			// register plugin for X25519 if not supported by the OS
-			if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.ECDH, "x25519", 0))
-			{
-				AsymmetricKeyAlgorithm.Register(Curve25519.Create);
+				// register plugin for X25519 if not supported by the OS
+				if (!AsymmetricKeyAlgorithm.IsSupported(AsymmetricKeyAlgorithmId.ECDH, "x25519", 0))
+				{
+					AsymmetricKeyAlgorithm.Register(Curve25519.Create);
+				}
 			}
 
 			// enable styles and run the application

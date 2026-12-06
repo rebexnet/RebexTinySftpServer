@@ -13,6 +13,7 @@ using System.Windows.Forms;
 using Rebex.Net;
 using Rebex.Net.Servers;
 using Rebex.Security.Certificates;
+using Rebex.Security.Cryptography;
 
 namespace Rebex.TinySftpServer
 {
@@ -195,6 +196,15 @@ namespace Rebex.TinySftpServer
 			{
 				// Key not used
 				return false;
+			}
+
+			if ((keyAlgorithm & (SshHostKeyAlgorithm.DSS | SshHostKeyAlgorithm.ED25519)) != 0)
+			{
+				if (CryptoHelper.UseFipsAlgorithmsOnly)
+				{
+					Log.Write(LogColor.Warning, "Algorithm not supported in FIPS-only mode: {0}.", keyAlgorithm);
+					return false;
+				}
 			}
 
 			// Temporary hotfix for WinXP which is (sometimes?) unable to generate DSA keys
