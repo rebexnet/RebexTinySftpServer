@@ -73,7 +73,7 @@ namespace Rebex.TinySftpServer
 
 			sb.Append(@"{\rtf\ansi");
 			sb.Append(@"\b " + Config.ProductVersion + @" \b0 \line ");
-			sb.Append(@"Free minimalist SFTP server with modern cipher support and no setup. \line ");
+			sb.Append(@"Free minimalist SFTP server with post-quantum cipher support and no setup. \line ");
 			sb.Append(@"\line ");
 			sb.Append(@"Server IP: \tab ");
 
