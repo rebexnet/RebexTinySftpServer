@@ -362,6 +362,12 @@ namespace Rebex.TinySftpServer
 			Server.Settings.SshParameters.SetHostKeyAlgorithms(hostKeyAlgs.ToArray());
 			Server.Settings.SshParameters.HostKeyAlgorithms |= SshHostKeyAlgorithm.MLDsa44;
 
+			// enable secure key exchange algorithms only
+			Server.Settings.SshParameters.SetKeyExchangeAlgorithms(
+				"mlkem768nistp256-sha256", "mlkem1024nistp384-sha384", "mlkem768x25519-sha256",
+				"ecdh-sha2-nistp384", "ecdh-sha2-nistp521",
+				"diffie-hellman-group16-sha512", "diffie-hellman-group15-sha512", "diffie-hellman-group14-sha256");
+
 			if (!string.IsNullOrEmpty(Config.UserPublicKeyDir))
 			{
 				// iterate through all public keys and load them
